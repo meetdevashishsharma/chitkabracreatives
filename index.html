@@ -492,19 +492,6 @@
         font-size: 16px !important;
       }
     }
-    /* Respect prefers-reduced-motion accessibility preference */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-      .stagger-reveal {
-        opacity: 1 !important;
-        transform: none !important;
-      }
-    }
   </style>
 </head><body class="antialiased selection:bg-[#E85D04] selection:text-white relative">
 
@@ -1599,21 +1586,19 @@
     // =========================================================================
     // VISIBILITY-GATED ANIMATION CONTROLLER (Zero idle/off-screen CPU burn)
     // =========================================================================
-    const PREFERS_REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     function createVisibilityLoop(targetEl, frameFn, shouldRunExtra = () => true) {
       let inView = true;
       let rafId = null;
 
       function tick() {
         rafId = null;
-        if (PREFERS_REDUCED_MOTION || document.hidden || !inView || !shouldRunExtra()) return;
+        if (document.hidden || !inView || !shouldRunExtra()) return;
         frameFn();
         rafId = requestAnimationFrame(tick);
       }
 
       function sync() {
-        const shouldRun = !PREFERS_REDUCED_MOTION && !document.hidden && inView && shouldRunExtra();
+        const shouldRun = !document.hidden && inView && shouldRunExtra();
         if (shouldRun && rafId === null) {
           rafId = requestAnimationFrame(tick);
         } else if (!shouldRun && rafId !== null) {
@@ -1647,7 +1632,7 @@
       const keyGrad = document.getElementById('vectorKeyLight');
       const wedgeWrap = document.getElementById('postHeroWedgeTiltWrap');
       const diamondWrap = document.getElementById('servicesDiamondTiltWrap');
-      if (!zone || !wrap || !shadow || PREFERS_REDUCED_MOTION) return;
+      if (!zone || !wrap || !shadow) return;
 
       let mouseActive = false;
       let ctaHovered = false;
@@ -1914,7 +1899,6 @@
       const parallaxEls = document.querySelectorAll('[data-parallax]');
       const scaleWrapper = document.getElementById('showreelScaleWrapper');
       const showreelSection = document.getElementById('showreel');
-      if (PREFERS_REDUCED_MOTION) return;
 
       let scrollTicking = false;
       function updateOnScroll() {
